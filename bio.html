@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu perfil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505; --vermelho:#e11d2e; --vermelho-escuro:#5a0810;
+  --texto:#f4f4f5; --suave:#a1a1aa; --vidro:rgba(18,18,20,.62); --borda:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Outfit',system-ui,sans-serif;background:var(--bg);color:var(--texto);overflow:hidden;
+  display:grid;place-items:center}
+:focus-visible{outline:2px solid var(--vermelho);outline-offset:3px}
+
+/* Fundo */
+#fundo{position:fixed;inset:0;z-index:-3;
+  background:radial-gradient(ellipse at 50% 0%,var(--vermelho-escuro),transparent 60%),
+             radial-gradient(ellipse at 20% 100%,#2a050a,transparent 55%),var(--bg);
+  animation:respirar 9s ease-in-out infinite alternate}
+@keyframes respirar{to{filter:brightness(1.35)}}
+#video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.55;display:none}
+#particulas{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
+/* Tela de entrada */
+#entrada{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;
+  cursor:pointer;transition:opacity .7s,visibility .7s}
+#entrada.fechada{opacity:0;visibility:hidden}
+#entrada span{font-size:1.15rem;color:var(--suave);letter-spacing:.04em;animation:piscar 2.2s ease-in-out infinite}
+@keyframes piscar{50%{opacity:.35}}
+
+/* Cartão */
+#cartao{width:min(440px,92vw);padding:34px 28px 24px;border-radius:26px;background:var(--vidro);
+  border:1px solid var(--borda);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(225,29,46,.12);
+  text-align:center;transition:transform .15s ease-out;will-change:transform;
+  opacity:0;transform:translateY(24px) scale(.97)}
+#cartao.visivel{opacity:1;transform:none;transition:opacity .8s,transform .8s}
+.avatar{width:104px;height:104px;border-radius:50%;margin:0 auto 14px;position:relative;padding:3px;
+  background:conic-gradient(var(--vermelho),#ff6b6b,var(--vermelho-escuro),var(--vermelho))}
+.avatar img,.avatar .inicial{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#111;display:block}
+.avatar .inicial{display:grid;place-items:center;font-size:2.6rem;font-weight:800}
+.status-dot{position:absolute;right:4px;bottom:4px;width:20px;height:20px;border-radius:50%;
+  border:4px solid #121214;background:#6b7280}
+.status-dot.online{background:#22c55e}.status-dot.idle{background:#f59e0b}
+.status-dot.dnd{background:#ef4444}.status-dot.offline{background:#6b7280}
+h1{font-size:1.9rem;font-weight:800;letter-spacing:-.02em}
+.selos{display:flex;gap:6px;justify-content:center;margin:8px 0 2px;min-height:22px}
+.selos img{width:20px;height:20px}
+.bio{min-height:1.6em;color:var(--suave);margin-top:6px;font-size:1.02rem}
+.bio::after{content:"";display:inline-block;width:2px;height:1.05em;background:var(--vermelho);
+  margin-left:3px;vertical-align:-.15em;animation:piscar 1s steps(1) infinite}
+
+/* Discord ao vivo */
+#atividade{display:none;margin-top:18px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);
+  border:1px solid var(--borda);text-align:left;font-size:.9rem}
+#atividade.ativa{display:flex;gap:12px;align-items:center}
+#atividade img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+#atividade b{display:block}#atividade small{color:var(--suave)}
+
+/* Links */
+.links{display:grid;gap:10px;margin-top:20px}
+.links a{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:14px;color:var(--texto);
+  text-decoration:none;font-weight:600;background:rgba(255,255,255,.05);border:1px solid var(--borda);
+  transition:background .2s,border-color .2s,transform .2s}
+.links a:hover{background:rgba(225,29,46,.16);border-color:rgba(225,29,46,.55);transform:translateY(-2px)}
+.links img{width:22px;height:22px}
+.links a span{flex:1;text-align:left}
+
+/* Rodapé e música */
+.rodape{display:flex;align-items:center;justify-content:space-between;margin-top:20px;
+  padding-top:16px;border-top:1px solid var(--borda);color:var(--suave);font-size:.85rem}
+.musica{display:flex;align-items:center;gap:10px}
+.musica button{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:var(--vermelho);
+  color:#fff;font-size:.8rem;display:grid;place-items:center}
+.musica input{width:80px;accent-color:var(--vermelho)}
+#musica-box{display:none}#musica-box.ativa{display:flex}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="fundo"></div>
+<video id="video" muted loop playsinline></video>
+<canvas id="particulas"></canvas>
+
+<div id="entrada" tabindex="0" role="button" aria-label="Entrar no perfil"><span>clique para entrar</span></div>
+
+<main id="cartao">
+  <div class="avatar">
+    <img id="avatar-img" alt="Foto de perfil">
+    <div class="inicial" id="avatar-inicial" style="display:none"></div>
+    <span class="status-dot offline" id="status-dot" title="Status do Discord"></span>
+  </div>
+  <h1 id="nome"></h1>
+  <div class="selos" id="selos"></div>
+  <p class="bio" id="bio"></p>
+
+  <div id="atividade"></div>
+
+  <nav class="links" id="links" aria-label="Meus links"></nav>
+
+  <div class="rodape">
+    <span id="views">0 visualizações</span>
+    <div class="musica" id="musica-box">
+      <button id="tocar" aria-label="Tocar ou pausar música">❚❚</button>
+      <input id="volume" type="range" min="0" max="1" step="0.05" value="0.4" aria-label="Volume">
+    </div>
+  </div>
+</main>
+
+<audio id="audio" loop></audio>
+
+<script>
+/* ==========================================================
+   CONFIGURAÇÃO: edite só esta parte para personalizar o site
+   ========================================================== */
+const CONFIG = {
+  nome: "Dan S.",
+  frases: ["Bem-vindo ao meu perfil", "Desenvolvedor", "Cybersecurity & Inteligência de Dados"],
+  avatar: "assets/avatar.png",     // coloque sua foto nesta pasta (ou deixe vazio para usar a inicial)
+  video: "",                        // ex.: "assets/fundo.mp4" (deixe vazio para usar o fundo animado)
+  musica: "",                       // ex.: "assets/musica.mp3" (deixe vazio para esconder o player)
+  discordId: "",                    // seu ID numérico do Discord, para mostrar status ao vivo (veja instruções)
+  selos: [],                        // ex.: ["discord"] ou imagens: ["assets/selo1.png"]
+  links: [
+    // icone = nome do ícone em https://simpleicons.org (minúsculo)
+    { nome: "Discord",   url: "https://discord.com/users/1068232972857266207", icone: "discord" },
+    { nome: "Instagram", url: "https://instagram.com/7sb_dan",    icone: "instagram" },
+  ]
+};
+
+/* ---------- Perfil ---------- */
+const $ = id => document.getElementById(id);
+document.title = CONFIG.nome;
+$("nome").textContent = CONFIG.nome;
+
+const img = $("avatar-img");
+function usarInicial(){
+  img.style.display = "none";
+  const i = $("avatar-inicial");
+  i.textContent = CONFIG.nome.charAt(0).toUpperCase();
+  i.style.display = "grid";
+}
+if (CONFIG.avatar){ img.src = CONFIG.avatar; img.onerror = usarInicial; } else usarInicial();
+
+CONFIG.selos.forEach(s=>{
+  const el = document.createElement("img");
+  el.src = s.includes("/") ? s : `https://cdn.simpleicons.org/${s}/ffffff`;
+  el.alt = ""; $("selos").appendChild(el);
+});
+
+CONFIG.links.forEach(l=>{
+  const a = document.createElement("a");
+  a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.innerHTML = `<img src="https://cdn.simpleicons.org/${l.icone}/ffffff" alt=""><span>${l.nome}</span>`;
+  $("links").appendChild(a);
+});
+
+/* ---------- Digitação da bio ---------- */
+(function digitar(){
+  const alvo = $("bio"); let f = 0, c = 0, apagando = false;
+  function passo(){
+    const frase = CONFIG.frases[f];
+    c += apagando ? -1 : 1;
+    alvo.textContent = frase.slice(0, c);
+    let espera = apagando ? 35 : 80;
+    if (!apagando && c === frase.length){ apagando = true; espera = 1600; }
+    else if (apagando && c === 0){ apagando = false; f = (f+1) % CONFIG.frases.length; espera = 400; }
+    setTimeout(passo, espera);
+  }
+  if (CONFIG.frases.length) passo();
+})();
+
+/* ---------- Visualizações (contador local deste navegador) ---------- */
+(function(){
+  let n = 0;
+  try { n = (+localStorage.getItem("views") || 0) + 1; localStorage.setItem("views", n); } catch(e){ n = 1; }
+  $("views").textContent = n + (n === 1 ? " visualização" : " visualizações");
+})();
+
+/* ---------- Discord ao vivo (Lanyard) ---------- */
+async function atualizarDiscord(){
+  if (!CONFIG.discordId) return;
+  try{
+    const r = await fetch(`https://api.lanyard.rest/v1/users/${CONFIG.discordId}`);
+    const { success, data } = await r.json();
+    if (!success) return;
+    $("status-dot").className = "status-dot " + data.discord_status;
+    const caixa = $("atividade");
+    const spot = data.listening_to_spotify && data.spotify;
+    const atv = (data.activities || []).find(a => a.type === 0);
+    if (spot){
+      caixa.innerHTML = `<img src="${spot.album_art_url}" alt=""><div><small>Ouvindo no Spotify</small><b>${spot.song}</b><small>${spot.artist}</small></div>`;
+      caixa.classList.add("ativa");
+    } else if (atv){
+      caixa.innerHTML = `<div><small>Jogando agora</small><b>${atv.name}</b><small>${atv.details || atv.state || ""}</small></div>`;
+      caixa.classList.add("ativa");
+    } else caixa.classList.remove("ativa");
+  }catch(e){}
+}
+atualizarDiscord(); setInterval(atualizarDiscord, 15000);
+
+/* ---------- Vídeo e música ---------- */
+const video = $("video"), audio = $("audio");
+if (CONFIG.video){ video.src = CONFIG.video; video.style.display = "block"; }
+if (CONFIG.musica){
+  audio.src = CONFIG.musica; audio.volume = +$("volume").value;
+  $("musica-box").classList.add("ativa");
+  $("volume").oninput = e => audio.volume = e.target.value;
+  $("tocar").onclick = () => {
+    if (audio.paused){ audio.play(); $("tocar").textContent = "❚❚"; }
+    else { audio.pause(); $("tocar").textContent = "▶"; }
+  };
+}
+
+/* ---------- Tela de entrada (libera áudio e vídeo) ---------- */
+function entrar(){
+  $("entrada").classList.add("fechada");
+  $("cartao").classList.add("visivel");
+  if (CONFIG.video) video.play().catch(()=>{});
+  if (CONFIG.musica){ audio.play().then(()=>$("tocar").textContent="❚❚").catch(()=>$("tocar").textContent="▶"); }
+}
+$("entrada").addEventListener("click", entrar);
+$("entrada").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") entrar(); });
+
+/* ---------- Inclinação do cartão com o mouse ---------- */
+const cartao = $("cartao");
+if (matchMedia("(hover:hover)").matches && !matchMedia("(prefers-reduced-motion:reduce)").matches){
+  document.addEventListener("mousemove", e => {
+    if (!cartao.classList.contains("visivel")) return;
+    const x = (e.clientX / innerWidth - .5) * 2, y = (e.clientY / innerHeight - .5) * 2;
+    cartao.style.transition = "transform .15s ease-out";
+    cartao.style.transform = `perspective(900px) rotateY(${x*5}deg) rotateX(${-y*5}deg)`;
+  });
+  document.addEventListener("mouseleave", () => cartao.style.transform = "");
+}
+
+/* ---------- Partículas vermelhas ---------- */
+(function(){
+  const cv = $("particulas"), ctx = cv.getContext("2d");
+  let w, h, pts = [];
+  function medir(){ w = cv.width = innerWidth; h = cv.height = innerHeight; }
+  addEventListener("resize", medir); medir();
+  for (let i = 0; i < 60; i++) pts.push({
+    x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.8+.4,
+    v: Math.random()*.35+.1, o: Math.random()*.5+.15
+  });
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  (function quadro(){
+    ctx.clearRect(0,0,w,h);
+    pts.forEach(p=>{
+      p.y -= p.v; if (p.y < -5){ p.y = h+5; p.x = Math.random()*w; }
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.283);
+      ctx.fillStyle = `rgba(225,29,46,${p.o})`; ctx.fill();
+    });
+    requestAnimationFrame(quadro);
+  })();
+})();
+</script>
+</body>
+</html>
